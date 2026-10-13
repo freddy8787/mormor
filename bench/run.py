@@ -50,7 +50,8 @@ def _build_parser():
     p.add_argument(
         '--only-models',
         help='Comma-separated model labels to run (e.g. sonnet,opus). '
-             'Defaults to config.MODELS (opus + sonnet).',
+             'Defaults to config.MODELS (opus + sonnet + fable); '
+             'config.EXTRA_MODELS (haiku) run only when named here.',
     )
     p.add_argument(
         '--only-variants',
@@ -137,9 +138,10 @@ def _apply_cli_overrides(args, parser):
         config.ENABLED_SCENARIOS = [s.strip() for s in args.only_scenarios.split(',')]
     if args.only_models:
         wanted = {m.strip() for m in args.only_models.split(',')}
-        config.MODELS = [m for m in config.MODELS if m[0] in wanted]
+        known = config.MODELS + config.EXTRA_MODELS
+        config.MODELS = [m for m in known if m[0] in wanted]
         if not config.MODELS:
-            parser.error(f'--only-models: no MODELS matched {sorted(wanted)} (known: opus, sonnet, fable)')
+            parser.error(f'--only-models: no MODELS matched {sorted(wanted)} (known: {[m[0] for m in known]})')
     if args.only_variants:
         wanted = [v.strip() for v in args.only_variants.split(',')]
         unknown = [v for v in wanted if v not in config.VARIANTS]

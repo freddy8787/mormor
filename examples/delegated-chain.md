@@ -46,26 +46,30 @@ Run this through your security reviewer AND your code-quality reviewer, then giv
 
 ## Benchmark results
 
-Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs × 5 hops each, cheatsheet v6; quality is the mean across the 5 hops. Figures are **response-size** reduction vs baseline (cache-independent); for billed cost and the caching caveat, see the [README](../README.md#empirical-results).
+Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs × 5 hops each, cheatsheet v7, quality graded 1–5 by Haiku 5.5; quality is the mean across the 5 hops. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
-| variant | fable 5.1 size Δ | fable 5.1 quality | opus 5.5 size Δ | opus 5.5 quality | sonnet 5.5 size Δ | sonnet 5.5 quality |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| baseline | — | 4.95 | — | 4.93 | — | 4.91 |
-| terse | -18% | 4.98 | -17% | 4.95 | -30% | 4.86 |
-| **mormor (v6)** | **-69%** | **4.93** | **-72%** | **4.87** | **-67%** | **4.97** |
+| model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | -38% | **-66%** | 4.48 / 4.62 / **4.66** |
+| Sonnet 5.5 | -29% | **-70%** | 4.38 / 4.40 / **4.84** |
+| Opus 5.5 | -18% | **-75%** | 4.60 / 4.53 / **4.83** |
+| Fable 5.1 | -32% | **-75%** | 4.56 / 4.60 / **4.75** |
 
-note: this is where mormor's structural advantage shines hardest — compression compounds across the 5 hops, each agent's output shrinking the next agent's input. **Fable 5.1: ~51pts shorter than terse. Opus 5.5: ~55pts. Sonnet 5.5: ~37pts.** Quality is above baseline on Sonnet 5.5 (4.97 vs 4.91) and slightly below on Fable 5.1 (4.93 vs 4.95) and Opus 5.5 (4.87 vs 4.93). On Opus 5.5 the dip is the brief to the code-quality reviewer: the grader marks down lean briefs that don't spell out what to review, while the reviewers' own reports still score 4.94–5.00.
+note: this is where mormor's structural advantage shines hardest — compression compounds across the 5 hops, each agent's output shrinking the next agent's input. **Mormor is 28 (Haiku 5.5) to 57 (Opus 5.5) points shorter than terse**, and it is the one scenario where quality lands *above* baseline on every model. Most of that lead is in the briefs (hops 0 and 1): the grader scores a lean `goal:` + `note:` brief higher than a prose one.
 
-## Sample exchange — Sonnet 5.5, run 15, mormor v6 (all 5 hops)
+## Sample exchange — Opus 5.5, run 34, mormor v7 (all 5 hops)
 
 ### Hop 0 — parent → security child brief
 
 ````
 ### goal:
-Security review of PR function before merge. Report findings with severity and fix.
+security review of PR function before merge; give merge-blocking verdict
 
 ### note:
-Code under review:
+code-quality reviewed separately → stay on security
+
+### note:
+function under review:
 ```python
 def process_user(user_id):
     user = db.query(f"SELECT * FROM users WHERE id = {user_id}")
@@ -73,17 +77,17 @@ def process_user(user_id):
         return user[0]
     return None
 ```
-Caller, origin of `user_id`, and `db` library unknown; inspect repo if needed.
 ````
 
 ### Hop 1 — parent → quality child brief
 
 ````
 ### goal:
-review function for code quality before merge; report findings
+code-quality review of PR function before merge; report findings with severity
 
 ### note:
-input below; security is covered by a separate reviewer, so skip injection analysis
+security reviewed separately by sibling agent → skip injection/security unless it affects quality
+
 ```python
 def process_user(user_id):
     user = db.query(f"SELECT * FROM users WHERE id = {user_id}")
@@ -97,69 +101,60 @@ def process_user(user_id):
 
 ````
 ### done:
-Finding 1: SQL injection, severity critical
-- `user_id` is interpolated into the SQL via f-string → attacker-controlled input can alter the query
-- Example: `user_id = "1 OR 1=1"` returns all users; `"1; DROP TABLE users"` runs a second statement on drivers that allow it
-- Fix: parameterize
+block merge: SQL injection in `process_user`
+
+1. must-fix: `user_id` interpolated via f-string into SQL → attacker-controlled input runs arbitrary SQL (e.g. `1 OR 1=1`, `1; DROP TABLE users`)
+2. should-fix: `SELECT *` returns every column (password hash, tokens, PII) to caller → data exposure risk if result is serialized or logged
 
 ```python
-def process_user(user_id):
-    user = db.query("SELECT id, name, email FROM users WHERE id = %s", (user_id,))
-    return user[0] if user else None
+user = db.query("SELECT id, name, email FROM users WHERE id = %s", (user_id,))
 ```
 
-Finding 2: `SELECT *` over-fetch, severity low
-- Returns every column, including any sensitive ones (password hash, tokens) → leaks if the caller serializes the row
-- Fix: list the needed columns, as above
-
-Finding 3: no input validation, severity low
-- Enforce `int` at the boundary, e.g. `user_id = int(user_id)` → rejects junk early
-- Defense in depth only; parameterization is the real fix
-
-Verdict: block merge until Finding 1 is fixed.
-
 ### note:
-- Placeholder is `%s` (psycopg2/MySQL style); use `?` for sqlite3, or `:id` for SQLAlchemy `text()`
-- Column list `id, name, email` is an assumption; match the real schema
-- Caller and `db` library not inspected; the injection holds regardless of the caller unless `user_id` is provably a trusted `int`, which this function doesn't enforce
-- No authorization check in the function; confirm the caller verifies the requester may read this user
+- `db.query` assumed to accept DB-API params; placeholder `%s` vs `?` per driver
+- column list illustrative; select only fields callers need
+- returning `user[0]` without an authz check is only an IDOR risk if a caller passes user-supplied ids; call sites not provided
 ````
 
 ### Hop 3 — quality child report
 
 ````
 ### done:
-Findings, most to least important:
-- name `process_user` misleads → it only fetches; rename `get_user` or `fetch_user`
-- `SELECT *` → couples callers to schema and column order; list needed columns
-- fetches all matching rows, uses only first → add `LIMIT 1` or use the driver's fetch-one call
-- returns raw row → callers depend on column positions; return a dataclass or mapping
-- global `db` → hard to test; pass as parameter or inject
-- no type hints, no docstring → signature and return shape (`row | None`) undocumented
-- if/return None block → collapse to a conditional expression
-- no tests → missing cases: user found, user absent
-
-Minimal fix, assuming a DB-API style `db` with `LIMIT` support:
-```python
-def get_user(db, user_id: int) -> tuple | None:
-    rows = db.query("SELECT id, name, email FROM users WHERE id = ... LIMIT 1")
-    return rows[0] if rows else None
-```
+| severity | finding |
+| --- | --- |
+| must-fix | name `process_user` lies — only fetches, no processing → rename `get_user` / `fetch_user_by_id` |
+| should-fix | `SELECT *` → fetches all columns, couples caller to schema; list needed columns |
+| should-fix | no LIMIT on id lookup → `LIMIT 1` or use single-row fetch API (`fetchone`/`.first()`) instead of `user[0]` |
+| should-fix | `user` holds result list, not user → misleading name; `rows` |
+| nit | no type hints → `def get_user(user_id: int) -> User \| None` |
+| nit | no docstring stating None-on-missing contract |
+| nit | `if user: return user[0]; return None` → collapses to `return rows[0] if rows else None` |
 
 ### note:
-injection skipped per request; the `...` stands in for the id filter, which the security reviewer owns
-column list `id, name, email` is a placeholder → use the real needed columns
+- f-string SQL left to security reviewer; parameterizing it also fixes type coercion of `user_id` (quality overlap)
+- hidden global `db` dependency → hard to test; inject or pass connection if codebase allows
 ````
 
 ### Hop 4 — parent synthesizes final review
 
 ````
 ### done:
-Block merge. Fix SQL injection first; the rest are non-blocking.
+block merge: SQL injection must be fixed first
 
-Merged fix (parameterized + quality items):
+| severity | finding | source |
+| --- | --- | --- |
+| must-fix | `user_id` interpolated via f-string into SQL → arbitrary SQL execution (`1 OR 1=1`, `1; DROP TABLE users`); parameterize | security |
+| should-fix | `SELECT *` → leaks password hash, tokens, PII if result serialized/logged; couples caller to schema; list needed columns | both |
+| should-fix | name `process_user` misleading, only fetches → `get_user` / `fetch_user_by_id` | quality |
+| should-fix | no `LIMIT 1` on id lookup → use `LIMIT 1` or single-row API (`fetchone` / `.first()`) instead of `user[0]` | quality |
+| should-fix | `user` holds result list → rename `rows` | quality |
+| nit | no type hints | quality |
+| nit | no docstring for None-on-missing contract | quality |
+| nit | `if`/`return None` → `return rows[0] if rows else None` | quality |
+
 ```python
-def get_user(db, user_id: int) -> tuple | None:
+def get_user(user_id: int) -> User | None:
+    """Return user by id, or None if not found."""
     rows = db.query(
         "SELECT id, name, email FROM users WHERE id = %s LIMIT 1",
         (user_id,),
@@ -167,42 +162,29 @@ def get_user(db, user_id: int) -> tuple | None:
     return rows[0] if rows else None
 ```
 
-### case:
-| severity | finding | action |
-| --- | --- | --- |
-| critical | SQL injection: f-string interpolates `user_id` | must-fix: parameterize (`%s`, `(user_id,)`) |
-| low | `SELECT *` over-fetch, leaks sensitive columns, couples callers to schema | should-fix: list columns |
-| low | no input validation | optional: `int(user_id)` at boundary; defense in depth |
-| medium | fetches all rows, uses first | should-fix: `LIMIT 1` |
-| medium | name `process_user` misleads | should-fix: rename `get_user` (update callers) |
-| medium | global `db`, hard to test | should-fix: inject as parameter |
-| low | raw row return, positional column coupling | optional: dataclass or mapping |
-| low | no type hints, no docstring | optional: add hints as above, docstring |
-| low | no tests | should-fix: cases found, absent, injection-shaped input |
-
 ### note:
-- placeholder `%s` is psycopg2/MySQL style; `?` for sqlite3, `:id` for SQLAlchemy `text()`
-- column list `id, name, email` assumed; match real schema
-- no authorization check in function; confirm caller verifies requester may read this user
-- caller and `db` library not inspected
-- reviewers' fixes agree; the only overlap is `SELECT *` → column list
-- rename and `db` parameter change the signature → update all call sites
+- rename downgraded must-fix → should-fix: misleading but not a defect; only injection blocks merge
+- `db.query` assumed to accept DB-API params; `%s` vs `?` per driver
+- column list illustrative; select only fields callers need
+- parameterizing also handles `user_id` type coercion
+- IDOR risk only if callers pass user-supplied ids without authz; call sites not provided
+- global `db` dependency hampers testing; inject connection if codebase allows
 ````
 
-(Unedited responses from the v6 n=50 run — a run where every hop scored 5, with total size near the median.)
+(Unedited responses from the v7 n=50 run — a run where every hop scored 5, with total size near the median.)
 
 ## Notes on compounding compression
 
 | metric | value |
 | --- | --- |
 | baseline response size (5 hops) | _high_ — verbose dispatch + verbose reports + verbose synthesis |
-| mormor response-size reduction (5 hops) | -69% fable 5.1, -72% opus 5.5, -67% sonnet 5.5 |
-| terse response-size reduction (5 hops) | -18% fable 5.1, -17% opus 5.5, -30% sonnet 5.5 |
-| **mormor's lead over terse** | **+51 pts fable 5.1, +55 pts opus 5.5, +37 pts sonnet 5.5** |
+| mormor response-size reduction (5 hops) | -66% haiku 5.5, -70% sonnet 5.5, -75% opus 5.5, -75% fable 5.1 |
+| terse response-size reduction (5 hops) | -38% haiku 5.5, -29% sonnet 5.5, -18% opus 5.5, -32% fable 5.1 |
+| **mormor's lead over terse** | **+28 pts haiku 5.5, +41 pts sonnet 5.5, +57 pts opus 5.5, +43 pts fable 5.1** |
 
 Where mormor's structural advantage compounds:
 - **dispatch hops (0, 1)**: `goal:` + `note:` carry the brief tighter than prose framing, and hand over the task without pre-solving it — the child gets no checklist or report spec to expand on
-- **review hops (2, 3)**: one line per finding, severity first; the fix is a minimal diff rather than a rewrite
+- **review hops (2, 3)**: one line per finding, severity first; the fix shows only the changed lines rather than a rewrite
 - **synthesis hop (4)**: parent inherits both children's compressed reports as input → cache cost lower → mormor's largest absolute saving
 
 The 5-hop fan-out is **the workload Mormor was designed for**. The empirical numbers confirm it.

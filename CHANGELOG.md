@@ -5,6 +5,17 @@ Mormor uses two independent version axes:
 - **Cheatsheet version** (`v1`, `v2`, …) — the protocol artifact itself; bumps when the cheatsheet body changes. Every version is frozen in [`cheatsheets/`](./cheatsheets/); `cheatsheets/DEFAULT` names the recommended pick.
 - **Repo / release version** — [SemVer](https://semver.org/), the entries below. A cheatsheet change is a **minor** bump; benchmark re-runs, docs, and tooling are **patch** bumps with the cheatsheet unchanged. 0.x is experimental.
 
+## [1.0.0] — 2026-10-13
+
+Cheatsheet **v6 → v7** — `cheatsheets/DEFAULT` now points to [`v7`](./cheatsheets/v7.md); v6 stays frozen.
+
+- **v7 cheatsheet:** replies open with the answer, follow-ups carry only what's new, `note:` only when something depends on it, code shows only the changed lines, briefs leave out local paths, designs name their inputs and outputs, plus a follow-up example. Cheaper and faster than v6 at the same quality.
+- Added **Haiku 5.5** as a tested model. All four models (Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.1) re-measured at n=50 in one run, baselines included.
+- **Grader is now Haiku 5.5** (was Haiku 4.5, which gave nearly every answer a 5). Earlier results keep their Haiku 4.5 scores.
+- **New quality measure:** a side-by-side comparison with the plain-prose answer, combined with the rubric score into one quality number (`bench/pairwise.py`). New `bench/regrade.py` re-scores saved responses with another grader.
+- README rewritten as a short overview; full results, history and subagent setup moved to [`docs/`](./docs/).
+- `delegated_chain` example now shows a v7 run.
+
 ## [0.6.0] — 2026-10-02
 
 Cheatsheet **v5 → v6** — `cheatsheets/DEFAULT` now points to [`v6`](./cheatsheets/v6.md); v5 stays frozen.

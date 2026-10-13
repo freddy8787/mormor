@@ -17,7 +17,7 @@ import os
 # - label goes into the CSV `model` column and the run folder name
 # - model_id is the string passed to the Claude Code SDK / CLI
 #
-# Production default is Opus + Sonnet + Fable. Haiku has been excluded:
+# Production default is Opus + Sonnet + Fable. Haiku 4.5 was excluded:
 # it's chatty (62–74% thinking overhead vs ~37–47% on the bigger models),
 # introduces protocol-compliance noise, and prior runs showed its quality is
 # more variable.
@@ -27,12 +27,17 @@ MODELS = [
     ('fable',  'claude-fable-5-1'),
 ]
 
+# Opt-in models: not run by default, selectable with --only-models.
+EXTRA_MODELS = [
+    ('haiku',  'claude-haiku-5-5'),
+]
+
 # Used only when --smoke is passed. Single fast model for sanity checks.
 SMOKE_MODEL = ('sonnet', 'claude-sonnet-5-5')
 
 # Grader is held constant across model runs so quality is scored by a single
 # arbiter — eliminates "judge-bias by model under test" risk.
-GRADER_MODEL = 'claude-haiku-4-5-20251001'
+GRADER_MODEL = 'claude-haiku-5-5'
 
 # How many samples per (scenario, variant, model) cell. CLI --runs overrides.
 RUNS = 5

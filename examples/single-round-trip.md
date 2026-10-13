@@ -16,15 +16,16 @@ endpoints.
 
 ## Benchmark results
 
-Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, cheatsheet v6. Figures are **response-size** reduction vs baseline (cache-independent); for billed cost and the caching caveat, see the [README](../README.md#empirical-results).
+Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
-| variant | fable 5.1 size Δ | fable 5.1 quality | opus 5.5 size Δ | opus 5.5 quality | sonnet 5.5 size Δ | sonnet 5.5 quality |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| baseline (verbose prose) | — | 5.00 | — | 5.00 | — | 5.00 |
-| terse (concise prose) | -16% | 5.00 | -26% | 5.00 | -30% | 5.00 |
-| **mormor (v6)** | **-43%** | **5.00** | **-44%** | **5.00** | **-41%** | **4.98** |
+| model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | -42% | **-57%** | 4.88 / 4.68 / **4.88** |
+| Sonnet 5.5 | -31% | **-47%** | 5.00 / 4.96 / **4.94** |
+| Opus 5.5 | -30% | **-61%** | 5.00 / 4.98 / **5.00** |
+| Fable 5.1 | -41% | **-60%** | 4.98 / 5.00 / **5.00** |
 
-note: a planning task — the agent maps endpoints, methods, status codes, and response shapes. Mormor's completeness guard (*compress wording, never coverage*) keeps every enumerated item the task implies, so responses run -43% shorter on Fable 5.1, -44% on Opus 5.5, -41% on Sonnet 5.5. Quality holds at 5.00 on Fable 5.1 and Opus 5.5, and 4.98 on Sonnet 5.5. See [Notes](#notes) below.
+note: a planning task — the agent maps endpoints, methods, status codes, and request/response shapes. Mormor's completeness guard (*compress wording, never coverage*) keeps the items the task implies, and v7 asks designs to name their inputs and outputs, so responses run 47–61% shorter at quality 4.88–5.00 on every model. See [Notes](#notes) below.
 
 ## Responses (Sonnet samples — median quality picks)
 
@@ -133,6 +134,6 @@ REST API endpoint map
 
 ## Notes
 
-Mormor compresses this scenario (-43% fable 5.1 / -44% opus 5.5 / -41% sonnet 5.5 vs baseline). The completeness guard does the work: it drops filler wording but keeps every enumerated item the task implies — endpoints, methods, status codes, request/response shapes — so the shorter response stays complete. The sample above keeps all five endpoints plus the status-code line and body shapes under `### note:`. Quality holds at 5.00 on Fable 5.1 and Opus 5.5, and 4.98 on Sonnet 5.5.
+Mormor compresses this scenario by 47–61% vs baseline. The completeness guard does the work: it drops filler wording but keeps every enumerated item the task implies — endpoints, methods, status codes, request/response shapes — so the shorter response stays complete. The sample above keeps all five endpoints plus the status-code line and body shapes under `### note:`.
 
 **Completeness-critical tasks:** if a task needs a detail that isn't obviously implied, ask for it explicitly in the prompt ("…include status codes and request/response JSON shapes"). Compression trims wording, not requested coverage.

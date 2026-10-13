@@ -10,7 +10,7 @@ For each (scenario, variant, model) combination, it measures:
 - **thinking_tokens** — extended-thinking tokens, taken from the API's exact `usage.output_tokens_details.thinking_tokens` (chars/4 off the SDK's `ThinkingBlock` only as a fallback). At `effort='low'` this is ~0 on Sonnet and 1-4% of output on Opus.
 - **visible_output_tokens** — size of the displayed response, computed exactly as `output_tokens - thinking_tokens`. Both were previously estimated as `len(response_text) // 4`; measured against real counts that undercounts by ~55-60% (true density on this suite is ~2.2-2.6 chars/token, not 4) and the bias is **not** uniform across variants, so derived size-ratios carried a few points of error in either direction. Billed cost was never affected — it always used `output_tokens`.
 - **latency_ms** — how long each call took, in milliseconds (request → full response)
-- **quality_score (1–5)** — graded by Claude Haiku 4.5 (LLM-as-judge) against scenario-specific rubrics — constant grader across all runs for fair comparison
+- **quality_score (1–5)** — graded by Claude Haiku 5.5 (LLM-as-judge) against scenario-specific rubrics — one constant grader across all models for fair comparison (Haiku 4.5 until October 2026; see [Re-grading](#re-grading))
 - **format_compliance** — binary; is the response in a Mormor-compliant shape? `1` when any of the 6 labels appears at line start OR the entire response is a bare atomic answer (number / yes / no), which the cheatsheet allows for prompts with no accompanying-context requirement. `0` otherwise. Across the current scenario suite the atomic branch fires rarely — every scenario is multi-part (`category + reason`, decision-table, multi-hop synthesis), so the labeled form is the dominant compliance path.
 
 Aggregated metrics derived from those:
@@ -63,7 +63,7 @@ The `results/` directory is `.gitignore`d — runs are local-only artifacts.
 Requires `claude_agent_sdk` and Python 3.10+.
 
 ```bash
-# full default run (opus + sonnet, all 5 scenarios, all 3 variants, RUNS=5)
+# full default run (opus + sonnet + fable, all 5 scenarios, all 3 variants, RUNS=5)
 python run.py
 
 # smoke (1 RUN, sonnet only, baseline + mormor only)
@@ -72,11 +72,12 @@ python run.py --smoke
 # only specific scenarios
 python run.py --only-scenarios multi_turn,branching
 
-# only specific models
+# only specific models — haiku is opt-in (config.EXTRA_MODELS), so it runs only when named
 python run.py --only-models sonnet
+python run.py --only-models haiku
 
 # only specific variants — useful for splitting a canonical run across
-# parallel processes (one per variant; 6 processes total = 2 models × 3
+# parallel processes (one per variant; 9 processes total = 3 models × 3
 # variants). Each process gets its own (model, system_prompt) cache and runs
 # independently. Merge the per-variant benchmark.csv files afterward.
 python run.py --only-variants mormor --label canonical-mormor
@@ -106,6 +107,30 @@ Combine flags freely. The folder name auto-derives from them.
 
 The `--resume` flag is **explicit** — there's no auto-detect. Pass the same flags you originally used (model filter, system prompt, etc.); the script doesn't re-derive them from `meta.json`.
 
+## Head-to-head quality
+
+`pairwise.py` adds a second quality measure next to the rubric score. The rubric grader scores one answer at a time and reads dense labeled text as less complete; the head-to-head judge sees the variant's answer and the baseline's answer to the same prompt side by side, against the same rubric criteria (generic "what the request needs" for `multi_turn`, which has none), is told that extra detail and formatting count for nothing, and answers A, B or tie. Without the criteria a judge simply rewards the longer answer.
+
+The judge favours whichever answer it reads first, so run it twice — the second time with `--flip`, which shows every pair in the opposite order:
+
+```bash
+python pairwise.py --baseline results/<baseline-dir> results/<terse-dir> results/<mormor-dir>
+python pairwise.py --baseline results/<baseline-dir> --flip results/<terse-dir> results/<mormor-dir>
+```
+
+Verdicts go to `pairwise-<grader>.csv` and `pairwise-<grader>-flip.csv` next to each `benchmark.csv`. The head-to-head share counts a win 1, a tie 0.5 and a loss 0, so 0.50 means parity with baseline. **Combined quality** (`pairwise.quality_index`) is the average of (rubric ÷ baseline rubric) and (head-to-head share × 2): 100% = as good as baseline.
+
+## Re-grading
+
+`regrade.py` re-scores a finished run's saved responses with a different grader. It rebuilds every grading prompt from `benchmark.csv` and `scenarios.py` exactly as the runner did, so only the grader changes and no model under test is called. Scores go to `regrade-<grader>.csv` next to `benchmark.csv` (original and new score per row); `benchmark.csv` is left untouched, and re-running skips rows already scored.
+
+```bash
+python regrade.py --grader claude-haiku-5-5 results/<run-dir> [results/<run-dir> ...]
+python regrade.py --grader claude-haiku-5-5 --runs 10 results/<run-dir>   # first 10 runs only
+```
+
+Re-scoring a run with its original grader reproduces its scores, which is a quick check that the prompts are rebuilt faithfully. This is how the results were moved from Haiku 4.5 to Haiku 5.5 in October 2026: Haiku 4.5 gave 96% of answers a 5, Haiku 5.5 gives 76% — it uses more of the scale and marks down real errors (invalid commands, missing rubric items). Across the 7,650 re-scored answers it averages 0.23 lower and agrees with Haiku 4.5 within one point on 97%.
+
 ## Reliability
 
 - **Per-call atomic save:** rows are persisted incrementally (tmp file + rename) after each call. Mid-run crashes don't lose more than one row.
@@ -115,7 +140,7 @@ The `--resume` flag is **explicit** — there's no auto-detect. Pass the same fl
 
 ## Methodology notes
 
-- **Quality grader is constant.** Always Claude Haiku 4.5, regardless of which model is being benchmarked. This isolates protocol effects from model effects.
+- **Quality grader is constant.** Always Claude Haiku 5.5, regardless of which model is being benchmarked. This isolates protocol effects from model effects. Haiku 5.5 is also a tested model, so it grades its own answers there — keep that in mind when reading the Haiku column.
 - **Per-scenario rubrics.** Each scenario has 5 binary criteria worth 1 point each, anchored to factual content (e.g. "names the missing index", "doesn't include extraneous frameworks"). This catches the case where a response "looks good" but misses the actual point.
 - **Cache state is non-deterministic across runs.** `cache_read_input_tokens` swings between runs due to prompt-cache eviction. Cross-run comparisons should prefer `vis_out_ratio` or `billed_cost`, not raw `input_tokens`.
 - **Multi-turn caveat.** Multi-turn scenarios accumulate cache across turns; compression appears smaller on raw token counts because cache_read dwarfs visible output. The `billed_cost` weighting (cache_read at 0.10× input per Anthropic's published rate) reflects real spend.
@@ -168,10 +193,12 @@ Three matched variants per scenario. Same task, three different framings — tha
 ```
 bench/
 ├── run.py           # entry point — argparse, CLI overrides, main orchestrator
-├── config.py        # knobs: MODELS, RUNS, GRADER_MODEL, COST_WEIGHTS, DISALLOWED_TOOLS
+├── config.py        # knobs: MODELS, EXTRA_MODELS, RUNS, GRADER_MODEL, COST_WEIGHTS, DISALLOWED_TOOLS
 ├── prompts.py       # BASELINE_SYSTEM, TERSE_SYSTEM, cheatsheet loader, label detection
 ├── scenarios.py     # SCENARIOS dict, DELEGATED_CHAIN_TASK, SCENARIO_RUBRICS, CHAIN_HOP_RUBRICS
 ├── engine.py        # SDK calls, grading, scenario runners, CSV/folder I/O
+├── regrade.py       # re-score saved responses with another grader
+├── pairwise.py      # head-to-head content judge vs baseline + combined quality
 ├── reporting.py     # print_summary + aggregate row helpers
 ├── results/         # per-run output folders (gitignored)
 └── README.md        # this file
@@ -181,43 +208,23 @@ Edit `config.py` to retarget models or change cost weights. Edit `scenarios.py` 
 
 ## Limitations
 
-- Three production models tested (Sonnet 5.5, Opus 5.5, Fable 5.1; earlier model results retained in the README's "Earlier results"). Smaller / faster models can be added to `MODELS` if useful.
+- Four models tested (Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.1); earlier model results are in [`docs/history.md`](../docs/history.md). Add models to `MODELS` (run by default) or `EXTRA_MODELS` (run only when named with `--only-models`).
 - Billed cost depends on the client as well as the protocol: whether the short baseline prompt caches changes with the CLI's prompt preamble and each model's caching threshold. On the current CLI it does, which narrows the billed gap without changing the compression — compare across CLI versions on response size, not billed cost. The CLI also updates itself every few days and a bump can change the preamble, so for a multi-day run pin one CLI build for the whole run.
 - Five scenarios. Coverage is intentionally narrow but representative; broader workload coverage is a future expansion.
 - Quality grader is itself a model. We use a constant grader and per-scenario rubrics to mitigate, but absolute quality scores are noisier than relative comparisons.
 - Cache-aware billed cost uses standard public-pricing weights. Your actual cost depends on your contract.
 
-## Reproducing the baseline
+## Reproducing the results
+
+The numbers in [`docs/results.md`](../docs/results.md) come from `--runs 50` runs, one process per (model, variant), each in its own folder:
 
 ```bash
-# sequential (single command, both models, RUNS=5, ~3–4h wall time)
-python run.py
-```
-
-Default settings = opus + sonnet, all 5 scenarios, RUNS=5, full 6-label cheatsheet. Output lands in `bench/results/<DATE>_<TIME>_<MODEL>_cheatsheet/`.
-
-The README's headline numbers come from canonical runs with `--runs 50` (label `v0.1.0-final-n50`) — same script, just more samples per cell for tighter confidence intervals (~6–8h wall time per model with the 3 variants split across parallel processes, ~20h sequential). The current Opus column is a 4.8 re-run done after that model's release; earlier Opus 4.7 results are retained under the README's "Earlier results".
-
-For ~half the wall time, split per-model and run them in parallel — each writes to its own per-run folder:
-
-```bash
-# parallel (two terminals or `&`); ~1.5–2.5h end-to-end at RUNS=5
-python run.py --only-models sonnet &
-python run.py --only-models opus &
-wait
-```
-
-For ~1/3 the wall time, split per `(model, variant)` and fan out across 6 parallel processes — each gets its own clean `(model, system_prompt)` cache and writes to its own folder. After all 6 finish, concatenate the `benchmark.csv` files into a single combined CSV and re-run `reporting.print_summary` against it to regenerate the canonical aggregate (the `AGGREGATE (scen-eq)` row in the delta matrices is the marketing-relevant number):
-
-```bash
-# 6 parallel processes; ~2.5–3h end-to-end at RUNS=20
-for model in sonnet opus; do
-  for variant in baseline terse mormor; do
-    python run.py --only-models $model --only-variants $variant \
-      --runs 20 --label canonical-$variant &
-  done
+# 3 parallel processes for one model; ~2–6h end-to-end at RUNS=50 depending on the model
+for variant in baseline terse mormor; do
+  python run.py --only-models sonnet --only-variants $variant \
+    --runs 50 --label n50-$variant &
 done
 wait
 ```
 
-This works because each invocation creates an independent run folder; nothing is shared between processes.
+Each invocation creates an independent run folder; nothing is shared between processes. To get the combined summary, concatenate the three `benchmark.csv` files and run `reporting.print_summary` on the result — the `AGGREGATE (scen-eq)` row in the delta matrices is the headline number. Then run the [head-to-head judge](#head-to-head-quality) in both orders for the combined quality. For a multi-day run, pin one CLI build for the whole run (see Limitations).

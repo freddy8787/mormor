@@ -26,15 +26,16 @@ Turn 5: Going with transactions. Can you sketch the pytest fixture?
 
 ## Benchmark results
 
-Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, 5 turns per run, cheatsheet v6. Figures are **response-size** reduction vs baseline (cache-independent); for billed cost and the caching caveat, see the [README](../README.md#empirical-results).
+Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, 5 turns per run, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
-| variant | fable 5.1 size Δ | fable 5.1 quality (mean) | opus 5.5 size Δ | opus 5.5 quality | sonnet 5.5 size Δ | sonnet 5.5 quality |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| baseline | — | 4.96 | — | 4.92 | — | 4.99 |
-| terse | -12% | 4.96 | -24% | 4.92 | -26% | 4.94 |
-| **mormor (v6)** | **-29%** | **4.87** | **-34%** | **4.95** | **-26%** | **4.94** |
+| model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | -25% | **-46%** | 4.66 / 4.70 / **4.44** |
+| Sonnet 5.5 | -27% | **-42%** | 4.59 / 4.62 / **4.34** |
+| Opus 5.5 | -23% | **-46%** | 4.71 / 4.68 / **4.48** |
+| Fable 5.1 | -29% | **-54%** | 4.16 / 4.54 / **4.30** |
 
-note: mormor compresses -34% on Opus 5.5 / -29% on Fable 5.1 / -26% on Sonnet 5.5, beyond terse on Opus 5.5 and Fable 5.1 (-24% / -12%) and level with it on Sonnet 5.5. Quality stays close to baseline (Opus 5.5 4.95 vs 4.92; Sonnet 5.5 4.94 vs 4.99); on Fable 5.1 it is 4.87 vs 4.96 — a brief follow-up turn occasionally drops a step the grader expects. On Opus 5.5 the prose baseline occasionally loops on this debugging prompt until the output limit; those runs are excluded, and mormor never looped.
+note: mormor compresses 42–54%, well beyond terse (23–29%) on every model — and because each turn re-reads the conversation so far, shorter turns make the whole session cheaper (39–52% billed). Graded on their own, mormor's follow-ups score a little lower than prose (4.34–4.48); side by side with the prose answer the gap closes on Sonnet, Opus and Fable, while Haiku's follow-ups lean on the user's own evidence less than prose does. On Fable 5.1 mormor scores above prose here (4.30 vs 4.16).
 
 ## Sample exchange — Sonnet, run 0, mormor variant (full 5 turns)
 
@@ -199,4 +200,4 @@ def test_pipeline_assumes_empty_table(db):
 
 - mormor uses `### done:` to lead each turn (so the user can scan the headline answer first), then organizes details under `### case:` tables or labeled bullets
 - compression in multi-turn is dominated by conversation cache — by turn 5, the input has accumulated all 4 prior turns + responses; mormor's smaller responses keep the cache lean
-- per-turn mean quality 4.87 fable 5.1 / 4.95 opus 5.5 / 4.94 sonnet 5.5 — close to baseline (4.96 / 4.92 / 4.99); mormor format compliance is 100% on all three
+- per-turn mean quality 4.44 haiku 5.5 / 4.34 sonnet 5.5 / 4.48 opus 5.5 / 4.30 fable 5.1, against 4.16–4.71 for baseline; mormor format compliance is 100% on all four
