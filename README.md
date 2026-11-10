@@ -13,11 +13,11 @@ I built it because I kept hitting the limit on Anthropic's biggest plan. My agen
 | **Haiku 5.5** | **-56%** | 0.45× | 38% faster | 96% |
 | **Sonnet 5.5** | **-47%** | 0.49× | 38% faster | 104% |
 | **Opus 5.5** | **-54%** | 0.39× | 44% faster | 101% |
-| **Fable 5.1** | **-56%** | 0.39× | 53% faster | 105% |
+| **Fable 5.2** | **-38%** | 0.45× | 33% faster | 99% |
 
-<sub>vs plain prose · 5 scenarios × 50 runs per model · cheatsheet v7 · quality graded by Haiku 5.5, on its own and side by side with the prose answer; 100% = as good as prose. Just asking for "concise" saves 24–34%. Full breakdown in [docs/results.md](./docs/results.md).</sub>
+<sub>vs plain prose · 5 scenarios × 50 runs per model · cheatsheet v7 · quality graded by Haiku 5.5, on its own and side by side with the prose answer; 100% = as good as prose. Just asking for "concise" saves 14–34%. Full breakdown in [docs/results.md](./docs/results.md).</sub>
 
-The biggest win is agent-to-agent work: in a 5-hop review chain (parent → two specialist subagents → synthesis), Mormor cuts cost by **60–66%** and scores *higher* quality than prose on every model.
+The biggest win is agent-to-agent work: in a 5-hop review chain (parent → two specialist subagents → synthesis), Mormor cuts cost by **52–66%** and beats prose side by side on every model.
 
 ## What it looks like
 
@@ -74,8 +74,8 @@ If you edit the cheatsheet, keep it above ~475 tokens — below Anthropic's 512-
 
 - ✅ **Agent chains and fan-outs** — compression compounds hop by hop.
 - ✅ **Reviews and decisions** — `case:` turns a severity → action framework into one table.
-- ✅ **Planning answers** — 44–58% cheaper.
-- ✅ **Long conversations** — 39–52% cheaper; follow-up answers score a little lower when graded on their own.
+- ✅ **Planning answers** — 39–58% cheaper.
+- ✅ **Long conversations** — 23–51% cheaper; follow-up answers score lower when graded on their own.
 - ➖ **One-line answers** — about break-even; there's little to compress.
 
 ## How I use it

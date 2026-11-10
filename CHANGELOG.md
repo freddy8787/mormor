@@ -5,6 +5,13 @@ Mormor uses two independent version axes:
 - **Cheatsheet version** (`v1`, `v2`, …) — the protocol artifact itself; bumps when the cheatsheet body changes. Every version is frozen in [`cheatsheets/`](./cheatsheets/); `cheatsheets/DEFAULT` names the recommended pick.
 - **Repo / release version** — [SemVer](https://semver.org/), the entries below. A cheatsheet change is a **minor** bump; benchmark re-runs, docs, and tooling are **patch** bumps with the cheatsheet unchanged. 0.x is experimental.
 
+## [1.0.1] — 2026-11-10
+
+Maintenance — **cheatsheet unchanged (still v7)**.
+
+- **Fable 5.2** replaces Fable 5.1 as a tested model, measured at n=50 with same-day baselines. Fable 5.1's results moved to [`docs/history.md`](./docs/history.md).
+- Benchmark needs `claude_agent_sdk` 0.2.180+ for Fable 5.2 (the SDK runs its own bundled CLI).
+
 ## [1.0.0] — 2026-10-13
 
 Cheatsheet **v6 → v7** — `cheatsheets/DEFAULT` now points to [`v7`](./cheatsheets/v7.md); v6 stays frozen.

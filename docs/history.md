@@ -18,6 +18,18 @@ Quality scores on this page were graded by **Claude Haiku 4.5** unless marked ot
 
 Full notes per release in [`CHANGELOG.md`](../CHANGELOG.md).
 
+## Fable 5.1, October 2026 (v7)
+
+Cheatsheet v7, n=50, published in 1.0.0 — superseded by Fable 5.2 in November 2026.
+
+| variant | billed Δ | response size | latency | quality (rubric) | quality (combined) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | — | 1.00× | 13.1s | 4.67 | 100% |
+| terse | -32% | 0.65× | 9.7s | 4.76 | 104% |
+| **mormor** | **-56%** | **0.39×** | **6.1s** | 4.72 | 105% |
+
+Per-scenario billed (mormor vs baseline): `single_round_trip` -57%, `branching` -46%, `multi_turn` -52%, `high_frequency` +1%, `delegated_chain` -66%.
+
 ## v6, October 2026 (Haiku 5.5 grader)
 
 Cheatsheet v6, n=50 per model, quality re-scored with Haiku 5.5. Baselines were measured between 2026-09-23 and 2026-10-09, not on one day.

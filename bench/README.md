@@ -60,7 +60,7 @@ The `results/` directory is `.gitignore`d — runs are local-only artifacts.
 
 ## Run it
 
-Requires `claude_agent_sdk` and Python 3.10+.
+Requires `claude_agent_sdk` (0.2.180+ for Fable 5.2 — the SDK runs its own bundled `claude` CLI, not the one on PATH) and Python 3.10+.
 
 ```bash
 # full default run (opus + sonnet + fable, all 5 scenarios, all 3 variants, RUNS=5)
@@ -208,8 +208,8 @@ Edit `config.py` to retarget models or change cost weights. Edit `scenarios.py` 
 
 ## Limitations
 
-- Four models tested (Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.1); earlier model results are in [`docs/history.md`](../docs/history.md). Add models to `MODELS` (run by default) or `EXTRA_MODELS` (run only when named with `--only-models`).
-- Billed cost depends on the client as well as the protocol: whether the short baseline prompt caches changes with the CLI's prompt preamble and each model's caching threshold. On the current CLI it does, which narrows the billed gap without changing the compression — compare across CLI versions on response size, not billed cost. The CLI also updates itself every few days and a bump can change the preamble, so for a multi-day run pin one CLI build for the whole run.
+- Four models tested (Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2); earlier model results are in [`docs/history.md`](../docs/history.md). Add models to `MODELS` (run by default) or `EXTRA_MODELS` (run only when named with `--only-models`).
+- Billed cost depends on the client as well as the protocol: whether the short baseline prompt caches changes with the CLI's prompt preamble and each model's caching threshold. On the current CLI it does, which narrows the billed gap without changing the compression — compare across CLI versions on response size, not billed cost. A CLI bump can change the preamble, so for a multi-day run keep one CLI build for the whole run — the SDK bundles its CLI, so that means not upgrading `claude_agent_sdk` mid-run.
 - Five scenarios. Coverage is intentionally narrow but representative; broader workload coverage is a future expansion.
 - Quality grader is itself a model. We use a constant grader and per-scenario rubrics to mitigate, but absolute quality scores are noisier than relative comparisons.
 - Cache-aware billed cost uses standard public-pricing weights. Your actual cost depends on your contract.

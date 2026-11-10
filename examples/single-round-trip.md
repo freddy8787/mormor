@@ -16,14 +16,14 @@ endpoints.
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
 | Haiku 5.5 | -42% | **-57%** | 4.88 / 4.68 / **4.88** |
 | Sonnet 5.5 | -31% | **-47%** | 5.00 / 4.96 / **4.94** |
 | Opus 5.5 | -30% | **-61%** | 5.00 / 4.98 / **5.00** |
-| Fable 5.1 | -41% | **-60%** | 4.98 / 5.00 / **5.00** |
+| Fable 5.2 | -13% | **-56%** | 5.00 / 4.98 / **4.94** |
 
 note: a planning task — the agent maps endpoints, methods, status codes, and request/response shapes. Mormor's completeness guard (*compress wording, never coverage*) keeps the items the task implies, and v7 asks designs to name their inputs and outputs, so responses run 47–61% shorter at quality 4.88–5.00 on every model. See [Notes](#notes) below.
 

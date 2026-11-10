@@ -24,7 +24,7 @@ import os
 MODELS = [
     ('opus',   'claude-opus-5-5'),
     ('sonnet', 'claude-sonnet-5-5'),
-    ('fable',  'claude-fable-5-1'),
+    ('fable',  'claude-fable-5-2'),
 ]
 
 # Opt-in models: not run by default, selectable with --only-models.

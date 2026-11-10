@@ -23,16 +23,16 @@ def process_user(user_id):
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.1, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
 | Haiku 5.5 | -33% | **-48%** | 5.00 / 5.00 / **5.00** |
 | Sonnet 5.5 | -38% | **-46%** | 5.00 / 5.00 / **5.00** |
 | Opus 5.5 | -39% | **-57%** | 5.00 / 5.00 / **4.98** |
-| Fable 5.1 | -39% | **-52%** | 5.00 / 5.00 / **4.98** |
+| Fable 5.2 | -19% | **-47%** | 4.58 / 4.50 / **4.62** |
 
-note: the `### case:` table makes mormor's compression structural rather than just "fewer words": 46–57% shorter on every model, with quality at or near 5.00 throughout. On Sonnet 5.5 plain terse prose gets closer here (-38%); mormor's edge there is the consistent severity table as much as size.
+note: the `### case:` table makes mormor's compression structural rather than just "fewer words": 46–57% shorter on every model, at the same quality as prose. On Sonnet 5.5 plain terse prose gets closer here (-38%); mormor's edge there is the consistent severity table as much as size.
 
 ## Responses (Sonnet samples)
 
@@ -137,4 +137,4 @@ user = db.query("SELECT * FROM users WHERE id = %s", (user_id,))
 
 - Mormor's `case:` table directly satisfies the user's classification framework — every finding has a row with severity + action mapped 1:1
 - `case:` saves significant bytes here vs prose: the baseline uses headers (`### Must-Fix`, `### Should-Fix`, `### Nit`) + bold text + emoji severity markers; mormor collapses all of that into one structured table
-- quality holds at or near 5.00 on all four models; any occasional point off comes from a secondary finding being phrased more tersely under the same `case:` table, not from dropping it
+- quality matches prose on all four models; any occasional point off comes from a secondary finding being phrased more tersely under the same `case:` table, not from dropping it
