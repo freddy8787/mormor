@@ -5,6 +5,13 @@ Mormor uses two independent version axes:
 - **Cheatsheet version** (`v1`, `v2`, …) — the protocol artifact itself; bumps when the cheatsheet body changes. Every version is frozen in [`cheatsheets/`](./cheatsheets/); `cheatsheets/DEFAULT` names the recommended pick.
 - **Repo / release version** — [SemVer](https://semver.org/), the entries below. A cheatsheet change is a **minor** bump; benchmark re-runs, docs, and tooling are **patch** bumps with the cheatsheet unchanged. 0.x is experimental.
 
+## [1.0.2] — 2026-12-23
+
+Maintenance — **cheatsheet unchanged (still v7)**.
+
+- **Sonnet 5.6** and **Opus 5.6** replace Sonnet 5.5 and Opus 5.5 as tested models, measured at n=50 with same-day baselines. The 5.5 results moved to [`docs/history.md`](./docs/history.md).
+- The 5.6 models were tested on `claude_agent_sdk` 0.2.202 (0.2.180 doesn't know them).
+
 ## [1.0.1] — 2026-11-10
 
 Maintenance — **cheatsheet unchanged (still v7)**.

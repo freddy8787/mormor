@@ -23,16 +23,16 @@ def process_user(user_id):
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
 | Haiku 5.5 | -33% | **-48%** | 5.00 / 5.00 / **5.00** |
-| Sonnet 5.5 | -38% | **-46%** | 5.00 / 5.00 / **5.00** |
-| Opus 5.5 | -39% | **-57%** | 5.00 / 5.00 / **4.98** |
+| Sonnet 5.6 | -21% | **-33%** | 4.98 / 4.98 / **5.00** |
+| Opus 5.6 | -20% | **-41%** | 4.94 / 4.98 / **5.00** |
 | Fable 5.2 | -19% | **-47%** | 4.58 / 4.50 / **4.62** |
 
-note: the `### case:` table makes mormor's compression structural rather than just "fewer words": 46–57% shorter on every model, at the same quality as prose. On Sonnet 5.5 plain terse prose gets closer here (-38%); mormor's edge there is the consistent severity table as much as size.
+note: the `### case:` table makes mormor's compression structural rather than just "fewer words": 33–48% shorter on every model, at the same quality as prose. Plain terse prose gets 19–33%.
 
 ## Responses (Sonnet samples)
 

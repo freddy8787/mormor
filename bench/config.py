@@ -22,8 +22,8 @@ import os
 # introduces protocol-compliance noise, and prior runs showed its quality is
 # more variable.
 MODELS = [
-    ('opus',   'claude-opus-5-5'),
-    ('sonnet', 'claude-sonnet-5-5'),
+    ('opus',   'claude-opus-5-6'),
+    ('sonnet', 'claude-sonnet-5-6'),
     ('fable',  'claude-fable-5-2'),
 ]
 
@@ -33,7 +33,7 @@ EXTRA_MODELS = [
 ]
 
 # Used only when --smoke is passed. Single fast model for sanity checks.
-SMOKE_MODEL = ('sonnet', 'claude-sonnet-5-5')
+SMOKE_MODEL = ('sonnet', 'claude-sonnet-5-6')
 
 # Grader is held constant across model runs so quality is scored by a single
 # arbiter — eliminates "judge-bias by model under test" risk.

@@ -46,16 +46,16 @@ Run this through your security reviewer AND your code-quality reviewer, then giv
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.5 + Opus 5.5 + Fable 5.2, n=50 runs × 5 hops each, cheatsheet v7, quality graded 1–5 by Haiku 5.5; quality is the mean across the 5 hops. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs × 5 hops each, cheatsheet v7, quality graded 1–5 by Haiku 5.5; quality is the mean across the 5 hops. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
 | Haiku 5.5 | -38% | **-66%** | 4.48 / 4.62 / **4.66** |
-| Sonnet 5.5 | -29% | **-70%** | 4.38 / 4.40 / **4.84** |
-| Opus 5.5 | -18% | **-75%** | 4.60 / 4.53 / **4.83** |
+| Sonnet 5.6 | -19% | **-64%** | 4.84 / 4.89 / **4.54** |
+| Opus 5.6 | -21% | **-65%** | 4.87 / 4.90 / **4.66** |
 | Fable 5.2 | -11% | **-69%** | 4.61 / 4.56 / **4.38** |
 
-note: this is where mormor's structural advantage shines hardest — compression compounds across the 5 hops, each agent's output shrinking the next agent's input. **Mormor is 28 (Haiku 5.5) to 58 (Fable 5.2) points shorter than terse**, and it is the one scenario where mormor beats prose side by side on every model. On Haiku, Sonnet and Opus the rubric scores it *above* baseline too, mostly for the briefs (hops 0 and 1): the grader scores a lean `goal:` + `note:` brief higher than a prose one.
+note: this is where mormor's structural advantage shines hardest — compression compounds across the 5 hops, each agent's output shrinking the next agent's input. **Mormor is 28 (Haiku 5.5) to 58 (Fable 5.2) points shorter than terse**, and it is the one scenario where mormor beats prose side by side on every model. The rubric scores it above baseline on Haiku and 0.21–0.30 below on Sonnet, Opus and Fable. On the 5.6 models that gap is all in the briefs (hops 0 and 1), which mormor keeps very short; the reports and the final synthesis score level with prose.
 
 ## Sample exchange — Opus 5.5, run 34, mormor v7 (all 5 hops)
 
@@ -178,9 +178,9 @@ def get_user(user_id: int) -> User | None:
 | metric | value |
 | --- | --- |
 | baseline response size (5 hops) | _high_ — verbose dispatch + verbose reports + verbose synthesis |
-| mormor response-size reduction (5 hops) | -66% haiku 5.5, -70% sonnet 5.5, -75% opus 5.5, -69% fable 5.2 |
-| terse response-size reduction (5 hops) | -38% haiku 5.5, -29% sonnet 5.5, -18% opus 5.5, -11% fable 5.2 |
-| **mormor's lead over terse** | **+28 pts haiku 5.5, +41 pts sonnet 5.5, +57 pts opus 5.5, +58 pts fable 5.2** |
+| mormor response-size reduction (5 hops) | -66% haiku 5.5, -64% sonnet 5.6, -65% opus 5.6, -69% fable 5.2 |
+| terse response-size reduction (5 hops) | -38% haiku 5.5, -19% sonnet 5.6, -21% opus 5.6, -11% fable 5.2 |
+| **mormor's lead over terse** | **+28 pts haiku 5.5, +45 pts sonnet 5.6, +44 pts opus 5.6, +58 pts fable 5.2** |
 
 Where mormor's structural advantage compounds:
 - **dispatch hops (0, 1)**: `goal:` + `note:` carry the brief tighter than prose framing, and hand over the task without pre-solving it — the child gets no checklist or report spec to expand on

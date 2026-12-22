@@ -7,7 +7,7 @@ Empirical validation of Mormor against a prose baseline and a "terse prose" midd
 For each (scenario, variant, model) combination, it measures:
 
 - **input/output tokens** — separate counts for input, cache-creation, cache-read, output. `output_tokens` is the SDK's total generation count and includes any extended-thinking tokens the model emitted before the visible response. Runs use `effort='low'` (passed in [engine.py make_options](engine.py)) to dampen extended thinking where the SDK accepts it; older SDK builds silently fall back to default thinking.
-- **thinking_tokens** — extended-thinking tokens, taken from the API's exact `usage.output_tokens_details.thinking_tokens` (chars/4 off the SDK's `ThinkingBlock` only as a fallback). At `effort='low'` this is ~0 on Sonnet and 1-4% of output on Opus.
+- **thinking_tokens** — extended-thinking tokens, taken from the API's exact `usage.output_tokens_details.thinking_tokens` (chars/4 off the SDK's `ThinkingBlock` only as a fallback). At `effort='low'` this is 6-13% of output on Sonnet 5.6 and Opus 5.6.
 - **visible_output_tokens** — size of the displayed response, computed exactly as `output_tokens - thinking_tokens`. Both were previously estimated as `len(response_text) // 4`; measured against real counts that undercounts by ~55-60% (true density on this suite is ~2.2-2.6 chars/token, not 4) and the bias is **not** uniform across variants, so derived size-ratios carried a few points of error in either direction. Billed cost was never affected — it always used `output_tokens`.
 - **latency_ms** — how long each call took, in milliseconds (request → full response)
 - **quality_score (1–5)** — graded by Claude Haiku 5.5 (LLM-as-judge) against scenario-specific rubrics — one constant grader across all models for fair comparison (Haiku 4.5 until October 2026; see [Re-grading](#re-grading))
@@ -60,7 +60,7 @@ The `results/` directory is `.gitignore`d — runs are local-only artifacts.
 
 ## Run it
 
-Requires `claude_agent_sdk` (0.2.180+ for Fable 5.2 — the SDK runs its own bundled `claude` CLI, not the one on PATH) and Python 3.10+.
+Requires `claude_agent_sdk` (0.2.180+ for Fable 5.2; the 5.6 models were tested on 0.2.202 — the SDK runs its own bundled `claude` CLI, not the one on PATH) and Python 3.10+.
 
 ```bash
 # full default run (opus + sonnet + fable, all 5 scenarios, all 3 variants, RUNS=5)
@@ -208,7 +208,7 @@ Edit `config.py` to retarget models or change cost weights. Edit `scenarios.py` 
 
 ## Limitations
 
-- Four models tested (Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2); earlier model results are in [`docs/history.md`](../docs/history.md). Add models to `MODELS` (run by default) or `EXTRA_MODELS` (run only when named with `--only-models`).
+- Four models tested (Haiku 5.5, Sonnet 5.6, Opus 5.6, Fable 5.2); earlier model results are in [`docs/history.md`](../docs/history.md). Add models to `MODELS` (run by default) or `EXTRA_MODELS` (run only when named with `--only-models`).
 - Billed cost depends on the client as well as the protocol: whether the short baseline prompt caches changes with the CLI's prompt preamble and each model's caching threshold. On the current CLI it does, which narrows the billed gap without changing the compression — compare across CLI versions on response size, not billed cost. A CLI bump can change the preamble, so for a multi-day run keep one CLI build for the whole run — the SDK bundles its CLI, so that means not upgrading `claude_agent_sdk` mid-run.
 - Five scenarios. Coverage is intentionally narrow but representative; broader workload coverage is a future expansion.
 - Quality grader is itself a model. We use a constant grader and per-scenario rubrics to mitigate, but absolute quality scores are noisier than relative comparisons.

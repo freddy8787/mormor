@@ -2,7 +2,7 @@
 
 Current numbers for the recommended cheatsheet ([`v7`](../cheatsheets/v7.md)) on the latest tested version of each model. Older models and cheatsheet versions live in [history.md](./history.md); methodology and reproduction steps in [`bench/README.md`](../bench/README.md).
 
-**Setup.** 5 scenarios × 3 variants × 50 runs per model — 850 calls per variant, Haiku, Sonnet and Opus measured in one October 2026 run; Fable 5.2 in November 2026, with its baselines measured the same day. Variants: **baseline** (plain prose), **terse** ("be concise", no protocol), **mormor** (the v7 cheatsheet).
+**Setup.** 5 scenarios × 3 variants × 50 runs per model — 850 calls per variant, Haiku 5.5 measured in October 2026, Fable 5.2 in November, Sonnet 5.6 and Opus 5.6 in December, each with its baselines from the same run. Variants: **baseline** (plain prose), **terse** ("be concise", no protocol), **mormor** (the v7 cheatsheet).
 
 ## Headline
 
@@ -11,60 +11,63 @@ Current numbers for the recommended cheatsheet ([`v7`](../cheatsheets/v7.md)) on
 | **Haiku 5.5** | baseline | — | 1.00× | 6.3s | 4.74 | 100% |
 | | terse | -34% | 0.65× | 5.0s | 4.78 | 98% |
 | | **mormor** | **-56%** | **0.45×** | **3.9s** | 4.73 | 96% |
-| **Sonnet 5.5** | baseline | — | 1.00× | 8.5s | 4.70 | 100% |
-| | terse | -28% | 0.70× | 6.7s | 4.71 | 100% |
-| | **mormor** | **-47%** | **0.49×** | **5.3s** | 4.75 | 104% |
-| **Opus 5.5** | baseline | — | 1.00× | 10.0s | 4.80 | 100% |
-| | terse | -24% | 0.74× | 8.2s | 4.77 | 99% |
-| | **mormor** | **-54%** | **0.39×** | **5.6s** | 4.80 | 101% |
+| **Sonnet 5.6** | baseline | — | 1.00× | 5.6s | 4.81 | 100% |
+| | terse | -18% | 0.81× | 4.8s | 4.81 | 99% |
+| | **mormor** | **-35%** | **0.59×** | **4.0s** | 4.58 | 96% |
+| **Opus 5.6** | baseline | — | 1.00× | 8.1s | 4.82 | 100% |
+| | terse | -17% | 0.82× | 6.9s | 4.82 | 101% |
+| | **mormor** | **-33%** | **0.63×** | **5.5s** | 4.68 | 103% |
 | **Fable 5.2** | baseline | — | 1.00× | 9.8s | 4.68 | 100% |
 | | terse | -14% | 0.86× | 8.5s | 4.66 | 98% |
 | | **mormor** | **-38%** | **0.45×** | **6.5s** | 4.51 | 99% |
 
-Mormor answers are 0.39–0.49× the size of plain prose, cost 38–56% less, and arrive 33–44% faster. Asking for concise prose gets about half of that saving. Quality holds: the rubric score is within 0.05 of baseline on Haiku, Sonnet and Opus (0.17 below on Fable 5.2), and combined quality (see [below](#how-quality-is-measured)) is 96–104% of baseline.
+Mormor answers are 0.45–0.63× the size of plain prose, cost 33–56% less, and arrive 29–38% faster. Asking for concise prose gets about half of that saving. Combined quality (see [below](#how-quality-is-measured)) is 96–103% of baseline; the rubric score alone matches baseline on Haiku and sits 0.14–0.23 below it on Opus, Fable and Sonnet.
+
+The 5.6 models save less than 5.5 did ([history](./history.md)): Sonnet 5.6 already writes shorter prose, and Opus 5.6 writes longer answers under the cheatsheet.
 
 ## Per scenario
 
 **Billed cost, mormor vs baseline**
 
-| scenario | haiku 5.5 | sonnet 5.5 | opus 5.5 | fable 5.2 |
+| scenario | haiku 5.5 | sonnet 5.6 | opus 5.6 | fable 5.2 |
 | --- | ---: | ---: | ---: | ---: |
-| `single_round_trip` — planning task | -56% | -44% | -58% | -39% |
-| `branching` — security review with severity table | -57% | -42% | -48% | -32% |
-| `multi_turn` — 5-turn debugging conversation | -51% | -39% | -42% | -23% |
-| `high_frequency` — one-line email classification | +2% | +7% | +7% | +1% |
-| `delegated_chain` — 5-hop agent fan-out | **-61%** | **-60%** | **-66%** | **-52%** |
+| `single_round_trip` — planning task | -56% | -28% | -10% | -39% |
+| `branching` — security review with severity table | -57% | -20% | -33% | -32% |
+| `multi_turn` — 5-turn debugging conversation | -51% | -21% | -16% | -23% |
+| `high_frequency` — one-line email classification | +2% | +6% | +6% | +1% |
+| `delegated_chain` — 5-hop agent fan-out | **-61%** | **-54%** | **-57%** | **-52%** |
 
 **Response size, terse / mormor vs baseline**
 
-| scenario | haiku 5.5 | sonnet 5.5 | opus 5.5 | fable 5.2 |
+| scenario | haiku 5.5 | sonnet 5.6 | opus 5.6 | fable 5.2 |
 | --- | ---: | ---: | ---: | ---: |
-| `single_round_trip` | -42% / **-57%** | -31% / **-47%** | -30% / **-61%** | -13% / **-56%** |
-| `branching` | -33% / **-48%** | -38% / **-46%** | -39% / **-57%** | -19% / **-47%** |
-| `multi_turn` | -25% / **-46%** | -27% / **-42%** | -23% / **-46%** | -15% / **-43%** |
-| `high_frequency` | -15% / **-25%** | -10% / **-19%** | -6% / **-20%** | +2% / **-28%** |
-| `delegated_chain` | -38% / **-66%** | -29% / **-70%** | -18% / **-75%** | -11% / **-69%** |
+| `single_round_trip` | -42% / **-57%** | -22% / **-32%** | -21% / **-12%** | -13% / **-56%** |
+| `branching` | -33% / **-48%** | -21% / **-33%** | -20% / **-41%** | -19% / **-47%** |
+| `multi_turn` | -25% / **-46%** | -14% / **-27%** | -10% / **-23%** | -15% / **-43%** |
+| `high_frequency` | -15% / **-25%** | -4% / **-25%** | +3% / **-21%** | +2% / **-28%** |
+| `delegated_chain` | -38% / **-66%** | -19% / **-64%** | -21% / **-65%** | -11% / **-69%** |
 
 **Quality (rubric), baseline / terse / mormor**
 
-| scenario | haiku 5.5 | sonnet 5.5 | opus 5.5 | fable 5.2 |
+| scenario | haiku 5.5 | sonnet 5.6 | opus 5.6 | fable 5.2 |
 | --- | ---: | ---: | ---: | ---: |
-| `single_round_trip` | 4.88 / 4.68 / 4.88 | 5.00 / 4.96 / 4.94 | 5.00 / 4.98 / 5.00 | 5.00 / 4.98 / 4.94 |
-| `branching` | 5.00 / 5.00 / 5.00 | 5.00 / 5.00 / 5.00 | 5.00 / 5.00 / 4.98 | 4.58 / 4.50 / 4.62 |
-| `multi_turn` | 4.66 / 4.70 / **4.44** | 4.59 / 4.62 / **4.34** | 4.71 / 4.68 / **4.48** | 4.39 / 4.38 / **4.04** |
+| `single_round_trip` | 4.88 / 4.68 / 4.88 | 4.94 / 4.88 / 5.00 | 5.00 / 4.92 / 5.00 | 5.00 / 4.98 / 4.94 |
+| `branching` | 5.00 / 5.00 / 5.00 | 4.98 / 4.98 / 5.00 | 4.94 / 4.98 / 5.00 | 4.58 / 4.50 / 4.62 |
+| `multi_turn` | 4.66 / 4.70 / **4.44** | 4.52 / 4.50 / **4.05** | 4.53 / 4.52 / **4.26** | 4.39 / 4.38 / **4.04** |
 | `high_frequency` | 5.00 / 5.00 / 5.00 | 5.00 / 5.00 / 5.00 | 5.00 / 5.00 / 5.00 | 5.00 / 5.00 / 5.00 |
-| `delegated_chain` | 4.48 / 4.62 / **4.66** | 4.38 / 4.40 / **4.84** | 4.60 / 4.53 / **4.83** | 4.61 / 4.56 / **4.38** |
+| `delegated_chain` | 4.48 / 4.62 / **4.66** | 4.84 / 4.89 / **4.54** | 4.87 / 4.90 / **4.66** | 4.61 / 4.56 / **4.38** |
 
 ### Where it shines
 
-- **Agent-to-agent chains.** `delegated_chain` is the strongest scenario on every model: -52% to -66% billed, responses a quarter to a third the size of prose, and side by side mormor beats prose on all four models (57–61% of pairs). Compression compounds across hops, and a labeled brief hands the child the task without pre-solving it.
-- **Planning and reviews.** `single_round_trip` and `branching` save 32–58% at the same quality as prose.
-- **Long conversations.** `multi_turn` saves 23–51%: every follow-up re-reads the conversation so far, and shorter turns keep that history small.
+- **Agent-to-agent chains.** `delegated_chain` is the strongest scenario on every model: -52% to -61% billed, responses about a third the size of prose, and side by side mormor beats prose on all four models (57–67% of pairs). Compression compounds across hops, and a labeled brief hands the child the task without pre-solving it.
+- **Planning and reviews.** `single_round_trip` and `branching` save 20–57% at the same quality as prose. The exception is planning on Opus 5.6: 10%, where asking for concise prose saves more (20%).
+- **Long conversations.** `multi_turn` saves 16–51%: every follow-up re-reads the conversation so far, and shorter turns keep that history small.
 
 ### Where it doesn't pay as much
 
-- **One-line answers.** `high_frequency` costs 1–7% more than plain prose: a one-line answer leaves little to compress, and every call still reads the cheatsheet from cache. Mormor's answers are 19–28% shorter, which almost pays for that read.
-- **Debugging follow-ups score lower on the rubric** (4.04–4.48 vs 4.39–4.71 for prose). Side by side the gap closes on Sonnet, Opus and Fable — part of it is the grader reacting to the labeled format — but Haiku's follow-ups stay behind, leaning on the user's own evidence less than prose does.
+- **One-line answers.** `high_frequency` costs 1–6% more than plain prose: a one-line answer leaves little to compress, and every call still reads the cheatsheet from cache. Mormor's answers are 21–28% shorter, which almost pays for that read.
+- **Debugging follow-ups score lower on the rubric** (4.04–4.44 vs 4.39–4.66 for prose). Side by side the gap narrows on Opus and Fable — part of it is the grader reacting to the labeled format — but Haiku's and Sonnet's follow-ups stay behind.
+- **Short briefs score lower on the rubric.** On Sonnet, Opus and Fable the `delegated_chain` rubric is 0.21–0.30 below prose, though side by side mormor wins. On the 5.6 models the gap comes from the briefs to the subagents; the reviews and the final synthesis score level with prose.
 
 ## How quality is measured
 

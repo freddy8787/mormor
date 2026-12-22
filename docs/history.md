@@ -18,6 +18,21 @@ Quality scores on this page were graded by **Claude Haiku 4.5** unless marked ot
 
 Full notes per release in [`CHANGELOG.md`](../CHANGELOG.md).
 
+## Sonnet 5.5 and Opus 5.5, October 2026 (v7)
+
+Cheatsheet v7, n=50, published in 1.0.0 — superseded by Sonnet 5.6 and Opus 5.6 in December 2026.
+
+| model | variant | billed Δ | response size | latency | quality (rubric) | quality (combined) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Sonnet 5.5** | baseline | — | 1.00× | 8.5s | 4.70 | 100% |
+| | terse | -28% | 0.70× | 6.7s | 4.71 | 100% |
+| | **mormor** | **-47%** | **0.49×** | **5.3s** | 4.75 | 104% |
+| **Opus 5.5** | baseline | — | 1.00× | 10.0s | 4.80 | 100% |
+| | terse | -24% | 0.74× | 8.2s | 4.77 | 99% |
+| | **mormor** | **-54%** | **0.39×** | **5.6s** | 4.80 | 101% |
+
+Per-scenario billed (mormor vs baseline, sonnet / opus): `single_round_trip` -44 / -58%, `branching` -42 / -48%, `multi_turn` -39 / -42%, `high_frequency` +7 / +7%, `delegated_chain` -60 / -66%.
+
 ## Fable 5.1, October 2026 (v7)
 
 Cheatsheet v7, n=50, published in 1.0.0 — superseded by Fable 5.2 in November 2026.
