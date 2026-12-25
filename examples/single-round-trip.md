@@ -16,16 +16,16 @@ endpoints.
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, cheatsheet v8, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
-| Haiku 5.5 | -42% | **-57%** | 4.88 / 4.68 / **4.88** |
-| Sonnet 5.6 | -22% | **-32%** | 4.94 / 4.88 / **5.00** |
-| Opus 5.6 | -21% | **-12%** | 5.00 / 4.92 / **5.00** |
-| Fable 5.2 | -13% | **-56%** | 5.00 / 4.98 / **4.94** |
+| Haiku 5.5 | -41% | **-68%** | 4.64 / 4.50 / **4.54** |
+| Sonnet 5.6 | -27% | **-55%** | 4.92 / 4.74 / **4.78** |
+| Opus 5.6 | -26% | **-53%** | 4.96 / 4.60 / **4.82** |
+| Fable 5.2 | -17% | **-58%** | 5.00 / 4.94 / **4.94** |
 
-note: a planning task — the agent maps endpoints, methods, status codes, and request/response shapes. Mormor's completeness guard (*compress wording, never coverage*) keeps the items the task implies, and v7 asks designs to name their inputs and outputs, so responses run 32–57% shorter on Haiku, Sonnet and Fable at quality 4.88–5.00. Opus 5.6 is the exception: it spells out much more of the design, so its answers are only 12% shorter — less than plain terse prose saves. See [Notes](#notes) below.
+note: a planning task — the agent maps endpoints, methods, status codes, and request/response shapes. Mormor's completeness guard (*compress wording, never coverage*) keeps the items the task implies, and v8 keeps designs to what was asked, inputs and outputs included, so responses run 53–68% shorter. Side by side they are level with prose on Sonnet, Opus and Fable; on Haiku prose covers more. See [Notes](#notes) below.
 
 ## Responses (Sonnet samples — median quality picks)
 
@@ -134,6 +134,6 @@ REST API endpoint map
 
 ## Notes
 
-Mormor compresses this scenario by 32–57% vs baseline (12% on Opus 5.6). The completeness guard does the work: it drops filler wording but keeps every enumerated item the task implies — endpoints, methods, status codes, request/response shapes — so the shorter response stays complete. The sample above keeps all five endpoints plus the status-code line and body shapes under `### note:`.
+Mormor compresses this scenario by 53–68% vs baseline. The completeness guard does the work: it drops filler wording but keeps every enumerated item the task implies — endpoints, methods, status codes, request/response shapes — so the shorter response stays complete. The sample above keeps all five endpoints plus the status-code line and body shapes under `### note:`.
 
 **Completeness-critical tasks:** if a task needs a detail that isn't obviously implied, ask for it explicitly in the prompt ("…include status codes and request/response JSON shapes"). Compression trims wording, not requested coverage.

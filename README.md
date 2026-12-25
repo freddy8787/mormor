@@ -1,8 +1,8 @@
 # Mormor
 
-**Six labels that make AI agents write about half as much — and cost a third to a half less.**
+**Six labels that make AI agents write less than half as much — and cost about half as much.**
 
-Mormor is a tiny protocol for messages between agents and from agents to people. Instead of prose, the model writes labeled facts: `### goal:`, `### note:`, `### case:`, `### done:`, `### ask:`, `### test:`. Filler disappears; code, paths, errors and numbers stay verbatim. Nothing to install — paste one ~760-token cheatsheet into your system prompt.
+Mormor is a tiny protocol for messages between agents and from agents to people. Instead of prose, the model writes labeled facts: `### goal:`, `### note:`, `### case:`, `### done:`, `### ask:`, `### test:`. Filler disappears; code, paths, errors and numbers stay verbatim. Nothing to install — paste one ~930-token cheatsheet into your system prompt.
 
 I built it because I kept hitting the limit on Anthropic's biggest plan. My agents and their subagents send a lot of long text, and every token counts.
 
@@ -10,14 +10,14 @@ I built it because I kept hitting the limit on Anthropic's biggest plan. My agen
 
 | model | cost | answer size | speed | quality vs prose |
 | --- | ---: | ---: | ---: | ---: |
-| **Haiku 5.5** | **-56%** | 0.45× | 38% faster | 96% |
-| **Sonnet 5.6** | **-35%** | 0.59× | 29% faster | 96% |
-| **Opus 5.6** | **-33%** | 0.63× | 33% faster | 103% |
-| **Fable 5.2** | **-38%** | 0.45× | 33% faster | 99% |
+| **Haiku 5.5** | **-66%** | 0.35× | 48% faster | 92% |
+| **Sonnet 5.6** | **-54%** | 0.44× | 39% faster | 98% |
+| **Opus 5.6** | **-48%** | 0.47× | 42% faster | 103% |
+| **Fable 5.2** | **-52%** | 0.37× | 46% faster | 102% |
 
-<sub>vs plain prose · 5 scenarios × 50 runs per model · cheatsheet v7 · quality graded by Haiku 5.5, on its own and side by side with the prose answer; 100% = as good as prose. Just asking for "concise" saves 14–34%. Full breakdown in [docs/results.md](./docs/results.md).</sub>
+<sub>vs plain prose · 5 scenarios × 50 runs per model · cheatsheet v8 · quality graded by Haiku 5.5, on its own and side by side with the prose answer; 100% = as good as prose. Just asking for "concise" saves 19–28%. Full breakdown in [docs/results.md](./docs/results.md).</sub>
 
-The biggest win is agent-to-agent work: in a 5-hop review chain (parent → two specialist subagents → synthesis), Mormor cuts cost by **52–61%** and beats prose side by side on every model.
+The biggest win is agent-to-agent work: in a 5-hop review chain (parent → two specialist subagents → synthesis), Mormor cuts cost by **66–72%** and matches or beats prose side by side on every model.
 
 ## What it looks like
 
@@ -65,7 +65,7 @@ Real exchanges for every benchmark scenario: [`examples/`](./examples/).
 
 ## Get started
 
-1. Copy [`cheatsheets/v7.md`](./cheatsheets/v7.md) into your system prompt or `CLAUDE.md`. That's it for a single agent.
+1. Copy [`cheatsheets/v8.md`](./cheatsheets/v8.md) into your system prompt or `CLAUDE.md`. That's it for a single agent.
 2. For subagents, hand them the cheatsheet directly and brief them in Mormor — a cheatsheet left only in `CLAUDE.md` gets ignored. Three steps: [docs/agent-setup.md](./docs/agent-setup.md).
 
 If you edit the cheatsheet, keep it above ~475 tokens — below Anthropic's 512-token cache minimum it bills in full on every call.
@@ -73,9 +73,10 @@ If you edit the cheatsheet, keep it above ~475 tokens — below Anthropic's 512-
 ## Where it shines — and where it doesn't
 
 - ✅ **Agent chains and fan-outs** — compression compounds hop by hop.
-- ✅ **Reviews and decisions** — `case:` turns a severity → action framework into one table.
-- ✅ **Planning answers** — 28–56% cheaper on Haiku, Sonnet and Fable; only 10% on Opus 5.6.
-- ✅ **Long conversations** — 16–51% cheaper; follow-up answers score lower when graded on their own.
+- ✅ **Reviews and decisions** — 44–65% cheaper: the verdict first, then one table of findings.
+- ✅ **Planning answers** — 51–67% cheaper.
+- ✅ **Long conversations** — 26–60% cheaper; follow-ups lose some detail against prose, most on Haiku.
+- ➖ **Security reviews on Haiku** — it tends to skip the missing-access-check finding; ask for it by name.
 - ➖ **One-line answers** — about break-even; there's little to compress.
 
 ## How I use it
@@ -88,7 +89,7 @@ Every day, in my own Claude Code setup. My main agent briefs its subagents in Mo
 
 ## Status
 
-Version 1.0 — the six labels are stable, and every cheatsheet version stays frozen in [`cheatsheets/`](./cheatsheets/). Adapt the cheatsheet if the defaults don't fit your work.
+The six labels are stable since 1.0, and every cheatsheet version stays frozen in [`cheatsheets/`](./cheatsheets/). Adapt the cheatsheet if the defaults don't fit your work.
 
 | | |
 | --- | --- |

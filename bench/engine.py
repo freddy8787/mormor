@@ -29,6 +29,7 @@ import random
 import re
 import socket
 import sys
+import tempfile
 import time
 
 import anyio
@@ -141,6 +142,14 @@ def write_meta_json(run_dir, args, model_ids, system_prompt_path,
 # SDK helpers
 # ---------------------------------------------------------------------------
 
+# The CLI adds the project's auto-memory and working-directory details to every
+# prompt, even with setting_sources=[]. Turn memory off and run from an empty
+# folder so nothing from this machine reaches the models or the grader.
+_NEUTRAL_CWD = os.path.join(tempfile.gettempdir(), 'agent-bench')
+os.makedirs(_NEUTRAL_CWD, exist_ok=True)
+ISOLATION = dict(cwd=_NEUTRAL_CWD, env={'CLAUDE_CODE_DISABLE_AUTO_MEMORY': '1'})
+
+
 def make_options(system_prompt, model):
     """Minimal Claude Code config: no tools, no settings files, single-turn.
 
@@ -159,6 +168,7 @@ def make_options(system_prompt, model):
         tools=[],
         disallowed_tools=config.DISALLOWED_TOOLS,
         max_turns=1,
+        **ISOLATION,
     )
     try:
         return ClaudeAgentOptions(**base, effort='low')
@@ -309,6 +319,7 @@ async def _grade_with_prompt(grading_prompt, max_retries=5):
         setting_sources=[],
         disallowed_tools=config.DISALLOWED_TOOLS,
         max_turns=1,
+        **ISOLATION,
     )
 
     last_exc = None

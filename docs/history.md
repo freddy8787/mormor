@@ -8,6 +8,7 @@ Quality scores on this page were graded by **Claude Haiku 4.5** unless marked ot
 
 | version | release | what changed |
 | --- | --- | --- |
+| [v8](../cheatsheets/v8.md) | 1.1.0, 2026-12-25 | one route instead of a menu, designs without extra features, only commands it is sure of, no planning before writing, a worked review example — ~930 tokens |
 | [v7](../cheatsheets/v7.md) | 1.0.0 | answer-first replies, follow-ups carry only what's new, optional `note:`, changed lines only, no local paths in briefs, designs cover inputs and outputs, a follow-up example — ~760 tokens |
 | [v6](../cheatsheets/v6.md) | 0.6.0, 2026-10-02 | v5's rules said once each, ~570 tokens instead of ~1,460 — cheaper on one-line answers |
 | [v5](../cheatsheets/v5.md) | 0.5.0, 2026-09-29 | lean agent briefs (delegate, don't pre-solve), no conditional caveats, minimal code fixes |
@@ -17,6 +18,40 @@ Quality scores on this page were graded by **Claude Haiku 4.5** unless marked ot
 | [v1](../cheatsheets/v1.md) | 0.1.0, 2026-05-15 | initial release |
 
 Full notes per release in [`CHANGELOG.md`](../CHANGELOG.md).
+
+## v8 vs v7
+
+Both measured on 2026-12-23 at n=50 against the same baselines, on the same setup.
+
+| model | billed vs prose, v7 → v8 | v8 vs v7 billed | response size, v7 → v8 | quality (combined), v7 → v8 |
+| --- | ---: | ---: | ---: | ---: |
+| Haiku 5.5 | -57% → **-66%** | **-20%** | 0.40× → 0.35× | 93% → 92% |
+| Sonnet 5.6 | -44% → **-54%** | **-18%** | 0.54× → 0.44× | 96% → 98% |
+| Opus 5.6 | -36% → **-48%** | **-20%** | 0.62× → 0.47× | 102% → 103% |
+| Fable 5.2 | -43% → **-52%** | **-16%** | 0.45× → 0.37× | 101% → 102% |
+
+v8 adds rules that keep answers to the point — one route instead of a menu, designs without extra features, only commands the model is sure of, and no planning before writing — and swaps the severity-table example for a worked review. It grew from about 760 to 930 tokens, which costs little: every call reads the cheatsheet from cache at a tenth of the input price.
+
+## v7 as published in 1.0.2
+
+Cheatsheet v7, n=50, measured between October and December 2026. Until 1.1.0 the benchmark let the CLI add the local project's memory notes to every call, in all three variants, so compare these numbers with each other, not with the current ones.
+
+| model | variant | billed Δ | response size | latency | quality (rubric) | quality (combined) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Haiku 5.5** | baseline | — | 1.00× | 6.3s | 4.74 | 100% |
+| | terse | -34% | 0.65× | 5.0s | 4.78 | 98% |
+| | **mormor** | **-56%** | **0.45×** | **3.9s** | 4.73 | 96% |
+| **Sonnet 5.6** | baseline | — | 1.00× | 5.6s | 4.81 | 100% |
+| | terse | -18% | 0.81× | 4.8s | 4.81 | 99% |
+| | **mormor** | **-35%** | **0.59×** | **4.0s** | 4.58 | 96% |
+| **Opus 5.6** | baseline | — | 1.00× | 8.1s | 4.82 | 100% |
+| | terse | -17% | 0.82× | 6.9s | 4.82 | 101% |
+| | **mormor** | **-33%** | **0.63×** | **5.5s** | 4.68 | 103% |
+| **Fable 5.2** | baseline | — | 1.00× | 9.8s | 4.68 | 100% |
+| | terse | -14% | 0.86× | 8.5s | 4.66 | 98% |
+| | **mormor** | **-38%** | **0.45×** | **6.5s** | 4.51 | 99% |
+
+Per-scenario billed (mormor vs baseline, haiku / sonnet / opus / fable): `single_round_trip` -56 / -28 / -10 / -39%, `branching` -57 / -20 / -33 / -32%, `multi_turn` -51 / -21 / -16 / -23%, `high_frequency` +2 / +6 / +6 / +1%, `delegated_chain` -61 / -54 / -57 / -52%.
 
 ## Sonnet 5.5 and Opus 5.5, October 2026 (v7)
 

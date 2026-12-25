@@ -26,16 +26,16 @@ The benchmark runs 5 different subjects through this template:
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs × 5 emails each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs × 5 emails each, cheatsheet v8, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
-| Haiku 5.5 | -15% | **-25%** | 5.00 / 5.00 / **5.00** |
-| Sonnet 5.6 | -4% | **-25%** | 5.00 / 5.00 / **5.00** |
-| Opus 5.6 | +3% | **-21%** | 5.00 / 5.00 / **5.00** |
-| Fable 5.2 | +2% | **-28%** | 5.00 / 5.00 / **5.00** |
+| Haiku 5.5 | -17% | **-24%** | 5.00 / 5.00 / **5.00** |
+| Sonnet 5.6 | -5% | **-35%** | 4.99 / 4.98 / **5.00** |
+| Opus 5.6 | -4% | **-31%** | 5.00 / 4.98 / **5.00** |
+| Fable 5.2 | -1% | **-31%** | 5.00 / 5.00 / **5.00** |
 
-note: this is Mormor's weakest scenario on cost — the baseline is already a one-line classification + reason, so there's little to compress; the `### done:`/`### note:` labels add a little structure, leaving mormor only modestly smaller than baseline (-21% to -28%). Quality is perfect (5.00 across the board). On **billed** cost it's 1–6% more than prose: every call still reads the cheatsheet from cache, and the shorter answer almost pays for that read.
+note: this is Mormor's weakest scenario on cost — the baseline is already a one-line classification + reason, so there's little to compress. Answers are 24–35% shorter at perfect quality (5.00), but every call still reads the cheatsheet from cache, so **billed** cost is about the same as prose (-3% to +1%).
 
 ## Sample responses (Sonnet, first email — `Your order #12345 has shipped` → transactional)
 

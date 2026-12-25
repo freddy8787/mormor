@@ -5,6 +5,15 @@ Mormor uses two independent version axes:
 - **Cheatsheet version** (`v1`, `v2`, …) — the protocol artifact itself; bumps when the cheatsheet body changes. Every version is frozen in [`cheatsheets/`](./cheatsheets/); `cheatsheets/DEFAULT` names the recommended pick.
 - **Repo / release version** — [SemVer](https://semver.org/), the entries below. A cheatsheet change is a **minor** bump; benchmark re-runs, docs, and tooling are **patch** bumps with the cheatsheet unchanged. 0.x is experimental.
 
+## [1.1.0] — 2026-12-25
+
+Cheatsheet **v7 → v8** — `cheatsheets/DEFAULT` now points to [`v8`](./cheatsheets/v8.md); v7 stays frozen.
+
+- **v8 cheatsheet:** one route instead of a menu, designs without extra features, only commands the model is sure of, no planning before writing, and a worked review example. Cheaper than v7 on every tested model at the same overall quality.
+- All four models (Haiku 5.5, Sonnet 5.6, Opus 5.6, Fable 5.2) re-measured at n=50, baseline and terse included. The v7 results moved to [`docs/history.md`](./docs/history.md).
+- **Benchmark fix:** calls no longer pick up the local project's memory notes or working directory. Earlier published numbers include them.
+- `delegated_chain` example now shows a v8 run.
+
 ## [1.0.2] — 2026-12-23
 
 Maintenance — **cheatsheet unchanged (still v7)**.

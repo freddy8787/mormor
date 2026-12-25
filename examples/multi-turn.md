@@ -26,16 +26,16 @@ Turn 5: Going with transactions. Can you sketch the pytest fixture?
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, 5 turns per run, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, 5 turns per run, cheatsheet v8, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
-| Haiku 5.5 | -25% | **-46%** | 4.66 / 4.70 / **4.44** |
-| Sonnet 5.6 | -14% | **-27%** | 4.52 / 4.50 / **4.05** |
-| Opus 5.6 | -10% | **-23%** | 4.53 / 4.52 / **4.26** |
-| Fable 5.2 | -15% | **-43%** | 4.39 / 4.38 / **4.04** |
+| Haiku 5.5 | -28% | **-58%** | 4.55 / 4.63 / **4.37** |
+| Sonnet 5.6 | -14% | **-46%** | 4.44 / 4.44 / **4.40** |
+| Opus 5.6 | -12% | **-36%** | 4.45 / 4.46 / **4.59** |
+| Fable 5.2 | -20% | **-60%** | 4.60 / 4.62 / **4.50** |
 
-note: mormor compresses 23–46%, about twice as much as terse or more (10–25%) on every model — and because each turn re-reads the conversation so far, shorter turns make the whole session cheaper (16–51% billed). Graded on their own, mormor's follow-ups score lower than prose (4.04–4.44); side by side with the prose answer the gap narrows on Opus and Fable, while Haiku's and Sonnet's follow-ups stay behind.
+note: mormor compresses 36–60%, against 12–28% for terse, and because each turn re-reads the conversation so far, shorter turns make the whole session cheaper (26–60% billed). Side by side with prose the follow-ups are close on Opus, slightly behind on Sonnet and Fable, and clearly behind on Haiku.
 
 ## Sample exchange — Sonnet, run 0, mormor variant (full 5 turns)
 
@@ -200,4 +200,4 @@ def test_pipeline_assumes_empty_table(db):
 
 - mormor uses `### done:` to lead each turn (so the user can scan the headline answer first), then organizes details under `### case:` tables or labeled bullets
 - compression in multi-turn is dominated by conversation cache — by turn 5, the input has accumulated all 4 prior turns + responses; mormor's smaller responses keep the cache lean
-- per-turn mean quality 4.44 haiku 5.5 / 4.05 sonnet 5.6 / 4.26 opus 5.6 / 4.04 fable 5.2, against 4.39–4.66 for baseline; mormor format compliance is 100% on all four
+- per-turn mean quality 4.37 haiku 5.5 / 4.40 sonnet 5.6 / 4.59 opus 5.6 / 4.50 fable 5.2, against 4.44–4.60 for baseline; mormor format compliance is 100% on all four

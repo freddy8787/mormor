@@ -1,6 +1,6 @@
 # Decision-table (security review) example
 
-A code-review task where the agent receives a pre-defined severity framework and classifies findings against it. This is the canonical use case for `case:` — the response naturally takes a finding → severity → action table shape.
+A code-review task where the agent receives a pre-defined severity framework and classifies findings against it. The response naturally takes a verdict plus a severity → finding → fix table.
 
 ## User prompt
 
@@ -23,16 +23,16 @@ def process_user(user_id):
 
 ## Benchmark results
 
-Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, cheatsheet v7, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
+Haiku 5.5 + Sonnet 5.6 + Opus 5.6 + Fable 5.2, n=50 runs each, cheatsheet v8, quality graded 1–5 by Haiku 5.5. Size is **response-size** change vs baseline (cache-independent); for billed cost and the caching caveat, see [docs/results.md](../docs/results.md).
 
 | model | terse size Δ | **mormor size Δ** | quality baseline / terse / mormor |
 | --- | ---: | ---: | ---: |
-| Haiku 5.5 | -33% | **-48%** | 5.00 / 5.00 / **5.00** |
-| Sonnet 5.6 | -21% | **-33%** | 4.98 / 4.98 / **5.00** |
-| Opus 5.6 | -20% | **-41%** | 4.94 / 4.98 / **5.00** |
-| Fable 5.2 | -19% | **-47%** | 4.58 / 4.50 / **4.62** |
+| Haiku 5.5 | -32% | **-55%** | 4.76 / 4.86 / **4.68** |
+| Sonnet 5.6 | -26% | **-48%** | 4.60 / 4.64 / **4.70** |
+| Opus 5.6 | -27% | **-47%** | 4.60 / 4.64 / **4.50** |
+| Fable 5.2 | -25% | **-55%** | 4.84 / 4.84 / **4.66** |
 
-note: the `### case:` table makes mormor's compression structural rather than just "fewer words": 33–48% shorter on every model, at the same quality as prose. Plain terse prose gets 19–33%.
+note: the verdict opens the answer and one table carries finding, severity and fix, so the compression is structural rather than just "fewer words": 47–55% shorter on every model, against 25–32% for terse. Side by side with prose the answers are level.
 
 ## Responses (Sonnet samples)
 
@@ -109,32 +109,23 @@ def process_user(user_id: int):
 ```
 ````
 
-### mormor (q=5, ~240 tokens)
+### mormor (v8, run 23, q=5, 304 tokens)
 
 ````
-### case:
-finding → severity → action
+### done:
+block merge — 1 must-fix
 
-| finding | severity | action |
+| severity | finding | fix |
 | --- | --- | --- |
-| f-string interpolation in SQL → SQL injection | must-fix | block merge |
-| `SELECT *` exposes all columns (passwords, tokens, PII) | should-fix | comment inline |
-| no input validation on `user_id` (type, range, null) | should-fix | comment inline |
-| no exception handling around `db.query()` | should-fix | comment inline |
-| function name `process_user` doesn't describe behavior | nit | skip |
-
-### note:
-- SQL injection fix → parameterized query:
-```python
-user = db.query("SELECT * FROM users WHERE id = %s", (user_id,))
-```
-- `SELECT *` fix → enumerate columns explicitly, e.g. `SELECT id, name, email`
-- validation example: `if not isinstance(user_id, int) or user_id <= 0: raise ValueError`
-- unhandled `db.query()` exception → caller gets uncaught DB error, leaks stack trace if bubbled to API layer
+| must-fix | `user_id` interpolated into SQL via f-string → SQL injection (read all rows, possibly modify data, depending on driver) | parameterized query: `db.query("SELECT * FROM users WHERE id = ?", (user_id,))` (placeholder per driver: `?` / `%s`) |
+| should-fix | `SELECT *` returns every column → may leak password hash or PII to callers | select only needed columns |
+| should-fix | no authorization check → any `user_id` fetches that user (IDOR) if caller doesn't enforce access | verify requester may access `user_id`, here or in caller |
+| nit | no type validation on `user_id` | type hint and reject non-integer (assumes integer IDs) |
+| nit | name `process_user` only fetches | rename `get_user` |
 ````
 
 ## Notes
 
-- Mormor's `case:` table directly satisfies the user's classification framework — every finding has a row with severity + action mapped 1:1
-- `case:` saves significant bytes here vs prose: the baseline uses headers (`### Must-Fix`, `### Should-Fix`, `### Nit`) + bold text + emoji severity markers; mormor collapses all of that into one structured table
-- quality matches prose on all four models; any occasional point off comes from a secondary finding being phrased more tersely under the same `case:` table, not from dropping it
+- One table directly satisfies the user's classification framework — every finding has a row with its severity
+- the table saves significant bytes here vs prose: the baseline uses headers (`### Must-Fix`, `### Should-Fix`, `### Nit`) + bold text + emoji severity markers; mormor collapses all of that into one structured table
+- side by side, quality matches prose on all four models. One gap to know about: Haiku 5.5 tends to skip the missing-access-check finding under Mormor — ask for it by name if it matters

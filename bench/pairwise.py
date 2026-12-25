@@ -114,6 +114,7 @@ async def judge(task, needs, a, b, max_retries=5):
         setting_sources=[],
         disallowed_tools=config.DISALLOWED_TOOLS,
         max_turns=1,
+        **engine.ISOLATION,
     )
     prompt = JUDGE_PROMPT.format(task=task, needs=needs, a=a, b=b)
     for attempt in range(max_retries):
